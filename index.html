@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Online Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #222;
+      color: #fff;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .product {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      width: 250px;
+      margin: 15px;
+      text-align: center;
+      padding: 15px;
+      transition: transform 0.3s;
+    }
+
+    .product:hover {
+      transform: scale(1.03);
+    }
+
+    .product img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .product h3 {
+      margin: 10px 0 5px;
+    }
+
+    .product p {
+      color: #555;
+      font-size: 14px;
+      height: 40px;
+      overflow: hidden;
+    }
+
+    .price {
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #cart {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 350px;
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    #cart h2 {
+      margin-top: 0;
+    }
+
+    #cart-items {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cart-item span {
+      font-size: 14px;
+    }
+
+    .total {
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .checkout-btn {
+      background: green;
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    @media (max-width: 768px) {
+      #cart {
+        position: static;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛒 Mini Online Store</h1>
+  </header>
+
+  <div class="container" id="products"></div>
+
+  <div id="cart">
+    <h2>Your Cart</h2>
+    <div id="cart-items"></div>
+    <div class="total">Total: $<span id="total">0.00</span></div>
+    <button class="checkout-btn" onclick="checkout()">Checkout</button>
+  </div>
+
+  <script>
+    const products = [
+      {
+        id: 1,
+        title: "Smartphone Pro X",
+        desc: "A powerful smartphone with great battery life.",
+        price: 899.99,
+        img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=60"
+      },
+      {
+        id: 2,
+        title: "Noise Cancelling Headphones",
+        desc: "Experience pure sound with active noise cancellation.",
+        price: 199.99,
+        img: "https://www.bhphotovideo.com/images/images2500x2500/shure_sbh2350_bk_aonic_50_wireless_noise_1548756.jpg"
+      },
+      {
+        id: 3,
+        title: "Smartwatch Series 6",
+        desc: "Track your fitness and health 24/7.",
+        price: 299.99,
+        img: "https://tse3.mm.bing.net/th/id/OIP.xRl4lINycKIqES9VoawHUQHaHa?rs=1&pid=ImgDetMain&o=7&rm=3&adlt=strict"
+      },
+      {
+        id: 4,
+        title: "Gaming Laptop",
+        desc: "Ultimate gaming experience with RTX graphics.",
+        price: 1499.99,
+        img: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=60"
+      },
+      {
+        id: 5,
+        title: "Bluetooth Speaker",
+        desc: "Crystal clear sound in a compact design.",
+        price: 89.99,
+        img: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=60"
+      }
+    ];
+
+    let cart = [];
+
+    function renderProducts() {
+      const container = document.getElementById("products");
+      container.innerHTML = "";
+      products.forEach(p => {
+        const div = document.createElement("div");
+        div.classList.add("product");
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.title}">
+          <h3>${p.title}</h3>
+          <p>${p.desc}</p>
+          <div class="price">$${p.price.toFixed(2)}</div>
+          <button onclick="addToCart(${p.id})">Add to Cart</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const item = cart.find(i => i.id === id);
+      if (item) {
+        item.qty++;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById("cart-items");
+      const total = document.getElementById("total");
+      cartItems.innerHTML = "";
+
+      let totalAmount = 0;
+
+      cart.forEach(item => {
+        const div = document.createElement("div");
+        div.classList.add("cart-item");
+        div.innerHTML = `
+          <span>${item.title} (x${item.qty})</span>
+          <span>$${(item.price * item.qty).toFixed(2)}</span>
+        `;
+        cartItems.appendChild(div);
+        totalAmount += item.price * item.qty;
+      });
+
+      total.textContent = totalAmount.toFixed(2);
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      alert("Thank you for your purchase!");
+      cart = [];
+      updateCart();
+      localStorage.removeItem("cart");
+    }
+
+    function loadCart() {
+      const saved = localStorage.getItem("cart");
+      if (saved) {
+        cart = JSON.parse(saved);
+        updateCart();
+      }
+    }
+
+    renderProducts();
+    loadCart();
+  </script>
+</body>
+</html>
